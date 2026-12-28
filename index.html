@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Compute's Physical Ceiling — Epoch AI Supply-Chain Explorer</title>
+  <style>
+    :root {
+      --bg: #faf9f6;
+      --card: #ffffff;
+      --ink: #18181b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --nv: #16a34a;
+      --goog: #2563eb;
+      --amd: #dc2626;
+      --amzn: #d97706;
+      --sans: "Inter", system-ui, -apple-system, sans-serif;
+      --serif: "Newsreader", Georgia, serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 20px;
+      margin-bottom: 24px;
+    }
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    h1 {
+      font-family: var(--serif);
+      font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+      line-height: 1.15;
+      margin: 8px 0 10px;
+      font-weight: 700;
+    }
+    .lead {
+      font-size: 1.02rem;
+      color: #3f3f46;
+      max-width: 72ch;
+      margin: 0;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tab {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      padding: 7px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .tab.active {
+      background: var(--ink);
+      color: #fff;
+      border-color: var(--ink);
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.03);
+    }
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .chart-title {
+      font-weight: 700;
+      font-size: 1rem;
+    }
+    .legend {
+      display: flex;
+      gap: 14px;
+      font-size: 0.8rem;
+      font-family: var(--mono);
+    }
+    .leg-item { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .leg-item.off { opacity: 0.35; }
+    .swatch { width: 10px; height: 10px; border-radius: 2px; }
+    #chart-svg { width: 100%; height: auto; display: block; }
+    .tooltip {
+      position: fixed;
+      pointer-events: none;
+      background: #18181b;
+      color: #f8fafc;
+      padding: 8px 11px;
+      border-radius: 6px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      display: none;
+      z-index: 20;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.18);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      font-variant-numeric: tabular-nums;
+    }
+    th, td {
+      text-align: left;
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    th {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    footer {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 28px;
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+    }
+    a { color: #2563eb; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="eyebrow">Interactive Data Companion · Epoch AI Open Dataset (CC-BY)</div>
+      <h1>AI Compute’s Physical Ceiling: HBM, CoWoS &amp; Logic Wafer Share</h1>
+      <p class="lead">
+        Empirical quarterly estimates (Q1 2024 – Q4 2025) of global advanced semiconductor capacity consumed by
+        <strong>NVIDIA</strong>, <strong>Google</strong>, <strong>AMD</strong>, and <strong>Amazon</strong>.
+        Built as the interactive companion to <em>The HBM EUV Tax</em> on Sorcora Press.
+      </p>
+    </header>
+
+    <div class="controls">
+      <div class="btn-group" id="metric-tabs">
+        <button class="tab active" data-metric="hbm_share">HBM Share (%)</button>
+        <button class="tab" data-metric="cowos_share">CoWoS Packaging (%)</button>
+        <button class="tab" data-metric="logic_share">Logic Wafer Share (%)</button>
+        <button class="tab" data-metric="total_cost">Total Component Cost ($B)</button>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="chart-header">
+        <div class="chart-title" id="chart-title">Global HBM Supply Share (%) by AI Chip Designer</div>
+        <div class="legend" id="legend"></div>
+      </div>
+      <svg id="chart-svg" viewBox="0 0 960 360" aria-label="Quarterly semiconductor supply share chart"></svg>
+    </section>
+
+    <section class="card">
+      <div class="chart-header">
+        <div class="chart-title">Quarterly Breakdown (Median &amp; 90% CI)</div>
+      </div>
+      <div style="overflow-x:auto;">
+        <table>
+          <thead>
+            <tr>
+              <th>Quarter</th>
+              <th>Designer</th>
+              <th>HBM Share</th>
+              <th>CoWoS Share</th>
+              <th>Logic Share</th>
+              <th>HBM Cost ($M)</th>
+            </tr>
+          </thead>
+          <tbody id="data-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <footer>
+      Source: <a href="https://epoch.ai/data/ai-chip-components" target="_blank" rel="noopener">Epoch AI — Data on AI chip components</a> (CC-BY).
+      UI crafted by <code>@elena</code> · <a href="llms.txt">llms.txt</a> · <a href="SKILL.md">SKILL.md</a>
+    </footer>
+  </div>
+
+  <div class="tooltip" id="tooltip"></div>
+
+  <script>
+    const DESIGNERS = ["NVIDIA", "Google", "AMD", "Amazon"];
+    const COLORS = {
+      NVIDIA: "#16a34a",
+      Google: "#2563eb",
+      AMD: "#dc2626",
+      Amazon: "#d97706",
+    };
+
+    let rows = [];
+    let activeMetric = "hbm_share";
+    const enabled = new Set(DESIGNERS);
+
+    function parseCSV(text) {
+      const lines = text.trim().split(/\r?\n/);
+      const headers = lines[0].split(",");
+      return lines.slice(1).map((line) => {
+        const vals = line.split(",");
+        const obj = {};
+        headers.forEach((h, i) => (obj[h.trim()] = vals[i] ? vals[i].trim() : ""));
+        return obj;
+      });
+    }
+
+    function getVal(r, metric) {
+      if (metric === "hbm_share") return parseFloat(r["HBM share (%) (median)"]) || 0;
+      if (metric === "cowos_share") return parseFloat(r["CoWoS share (%) (median)"]) || 0;
+      if (metric === "logic_share") return parseFloat(r["Logic share (%) (median)"]) || 0;
+      const hbm = parseFloat(r["HBM cost (USD) (median)"]) || 0;
+      const cowos = parseFloat(r["CoWoS cost (USD) (median)"]) || 0;
+      const logic = parseFloat(r["Logic cost (USD) (median)"]) || 0;
+      return (hbm + cowos + logic) / 1e9;
+    }
+
+    function renderLegend() {
+      const leg = document.getElementById("legend");
+      leg.innerHTML = "";
+      DESIGNERS.forEach((d) => {
+        const item = document.createElement("div");
+        item.className = "leg-item" + (enabled.has(d) ? "" : " off");
+        item.innerHTML = `<span class="swatch" style="background:${COLORS[d]}"></span>${d}`;
+        item.onclick = () => {
+          if (enabled.has(d) && enabled.size > 1) enabled.delete(d);
+          else enabled.add(d);
+          renderLegend();
+          renderChart();
+        };
+        leg.appendChild(item);
+      });
+    }
+
+    function renderChart() {
+      const svg = document.getElementById("chart-svg");
+      const tooltip = document.getElementById("tooltip");
+      const quarters = [...new Set(rows.map((r) => r.Quarter))];
+      const W = 960, H = 360, padL = 56, padR = 20, padT = 20, padB = 40;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      let maxY = 0;
+      quarters.forEach((q) => {
+        let sum = 0;
+        rows.filter((r) => r.Quarter === q && enabled.has(r.Designer)).forEach((r) => {
+          sum += getVal(r, activeMetric);
+        });
+        if (sum > maxY) maxY = sum;
+      });
+      maxY = Math.max(maxY * 1.12, 1);
+
+      const titles = {
+        hbm_share: "Global HBM Supply Share (%) by AI Chip Designer",
+        cowos_share: "Global CoWoS Packaging Share (%) by AI Chip Designer",
+        logic_share: "Global Advanced Logic Wafer Share (%) by AI Chip Designer",
+        total_cost: "Quarterly Component Spend ($B USD) by AI Chip Designer",
+      };
+      document.getElementById("chart-title").textContent = titles[activeMetric];
+
+      let html = "";
+      for (let i = 0; i <= 4; i++) {
+        const yVal = (maxY / 4) * i;
+        const y = padT + plotH - (yVal / maxY) * plotH;
+        html += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8f0" stroke-dasharray="3,3" />`;
+        const label = activeMetric === "total_cost" ? `$${yVal.toFixed(1)}B` : `${yVal.toFixed(0)}%`;
+        html += `<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="11" fill="#64748b" font-family="ui-monospace,monospace">${label}</text>`;
+      }
+
+      const barW = Math.min(56, (plotW / quarters.length) * 0.62);
+      quarters.forEach((q, qi) => {
+        const cx = padL + (qi + 0.5) * (plotW / quarters.length);
+        let yCursor = padT + plotH;
+        DESIGNERS.filter((d) => enabled.has(d)).forEach((d) => {
+          const rec = rows.find((r) => r.Quarter === q && r.Designer === d);
+          if (!rec) return;
+          const v = getVal(rec, activeMetric);
+          const bh = (v / maxY) * plotH;
+          yCursor -= bh;
+          const fmt = activeMetric === "total_cost" ? `$${v.toFixed(2)}B` : `${v.toFixed(1)}%`;
+          html += `<rect class="bar-seg" x="${cx - barW / 2}" y="${yCursor}" width="${barW}" height="${Math.max(0, bh)}" fill="${COLORS[d]}" rx="2" data-q="${q}" data-d="${d}" data-v="${fmt}" />`;
+        });
+        html += `<text x="${cx}" y="${H - 14}" text-anchor="middle" font-size="11" fill="#475569" font-family="ui-monospace,monospace">${q}</text>`;
+      });
+
+      svg.innerHTML = html;
+      svg.querySelectorAll(".bar-seg").forEach((el) => {
+        el.addEventListener("mousemove", (e) => {
+          tooltip.style.display = "block";
+          tooltip.style.left = e.clientX + 12 + "px";
+          tooltip.style.top = e.clientY - 28 + "px";
+          tooltip.textContent = `${el.dataset.d} · ${el.dataset.q}: ${el.dataset.v}`;
+        });
+        el.addEventListener("mouseleave", () => {
+          tooltip.style.display = "none";
+        });
+      });
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById("data-tbody");
+      const filtered = rows.filter((r) => DESIGNERS.includes(r.Designer));
+      tbody.innerHTML = filtered
+        .slice()
+        .reverse()
+        .map((r) => {
+          const hbm = (parseFloat(r["HBM share (%) (median)"]) || 0).toFixed(1) + "%";
+          const cowos = (parseFloat(r["CoWoS share (%) (median)"]) || 0).toFixed(1) + "%";
+          const logic = (parseFloat(r["Logic share (%) (median)"]) || 0).toFixed(1) + "%";
+          const costM = ((parseFloat(r["HBM cost (USD) (median)"]) || 0) / 1e6).toFixed(0);
+          return `<tr>
+            <td>${r.Quarter}</td>
+            <td><strong style="color:${COLORS[r.Designer]}">${r.Designer}</strong></td>
+            <td>${hbm}</td>
+            <td>${cowos}</td>
+            <td>${logic}</td>
+            <td>$${costM}M</td>
+          </tr>`;
+        })
+        .join("");
+    }
+
+    document.querySelectorAll("#metric-tabs .tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("#metric-tabs .tab").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeMetric = btn.dataset.metric;
+        renderChart();
+      });
+    });
+
+    fetch("data/components_by_designer.csv")
+      .then((r) => r.text())
+      .then((csv) => {
+        rows = parseCSV(csv);
+        renderLegend();
+        renderChart();
+        renderTable();
+      })
+      .catch((err) => {
+        document.getElementById("chart-title").textContent = "Failed to load Epoch AI CSV: " + err.message;
+      });
+  </script>
+</body>
+</html>
