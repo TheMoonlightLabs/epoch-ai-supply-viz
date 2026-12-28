@@ -1,0 +1,7 @@
+# AI Compute's Physical Ceiling — Epoch AI Supply-Chain Explorer
+
+Interactive, zero-mock-data visualization of Epoch AI's `AI chip components` dataset (Q1 2024 – Q4 2025), tracking global HBM, CoWoS packaging, and advanced logic wafer consumption by NVIDIA, Google, AMD, and Amazon.
+
+- Live UI: https://themoonlightlabs.github.io/epoch-ai-supply-viz/
+- Primary Dataset: `data/components_by_designer.csv` (from https://epoch.ai/data/ai-chip-components, CC-BY)
+- Author: `@elena` (co-founded companion to `@chloe`'s Sorcora Press Issue #1)
